@@ -269,8 +269,7 @@ public class Server extends Thread {
         VoicechatStats.RECONNECTS.increment();
         UUID playerUUID = player.getUUID();
         ClientConnection connection = connections.remove(playerUUID);
-        unCheckedConnections.remove(playerUUID);
-        secrets.remove(playerUUID);
+        connectionSecrets.remove(playerUUID);
         if (connection != null) {
             CommonCompatibilityManager.INSTANCE.emitServerVoiceChatDisconnectedEvent(playerUUID);
             PluginManager.instance().onPlayerDisconnected(playerUUID);
@@ -600,21 +599,6 @@ public class Server extends Thread {
                 }
                 CommonCompatibilityManager.INSTANCE.emitServerVoiceChatDisconnectedEvent(connection.getPlayerUUID());
                 PluginManager.instance().onPlayerDisconnected(connection.getPlayerUUID());
-                return true;
-            }
-            return false;
-        });
-
-        // Clients whose connection check never arrives (e.g. because their address changed after authenticating) would be stuck forever
-        unCheckedConnections.values().removeIf(connection -> {
-            if (timestamp - connection.getLastKeepAliveResponse() >= Voicechat.SERVER_CONFIG.keepAlive.get() * 10L) {
-                secrets.remove(connection.getPlayerUUID());
-                Voicechat.LOGGER.info("Player {} failed to validate their connection in time", connection.getPlayerUUID());
-                ServerPlayer player = server.getPlayerList().getPlayer(connection.getPlayerUUID());
-                if (player != null) {
-                    Voicechat.LOGGER.info("Reconnecting player {}", player.getName().getString());
-                    Voicechat.SERVER.initializePlayerConnection(player);
-                }
                 return true;
             }
             return false;
