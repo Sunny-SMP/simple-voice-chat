@@ -205,23 +205,12 @@ public class PluginManager {
         dispatchEvent(PlayerDisconnectedEvent.class, () -> new PlayerDisconnectedEventImpl(player));
     }
 
+    public void onInitializePlayerState(Player player) {
+        dispatchEvent(InitializePlayerStateEvent.class, () -> new InitializePlayerStateEventImpl(new ServerPlayerImpl(player)));
+    }
+
     public void onPlayerStateChanged(PlayerState state) {
         dispatchEvent(PlayerStateChangedEvent.class, () -> new PlayerStateChangedEventImpl(state));
-    }
-
-    public PlayerForcedStateEvent onPlayerForcedState(Player player, PlayerState state, boolean forceMuted, boolean forceDisabled) {
-        PlayerForcedStateEventImpl event = new PlayerForcedStateEventImpl(new VoicechatConnectionImpl(player, state), forceMuted, forceDisabled);
-        dispatchEvent(PlayerForcedStateEvent.class, () -> event);
-        return event;
-    }
-
-    public boolean isHidden(Player observer, Player player, boolean hidden) {
-        if (!hasListeners(PlayerVisibilityEvent.class)) {
-            return hidden;
-        }
-        PlayerVisibilityEventImpl event = new PlayerVisibilityEventImpl(new ServerPlayerImpl(observer), new ServerPlayerImpl(player), hidden);
-        dispatchEvent(PlayerVisibilityEvent.class, () -> event);
-        return event.isHidden();
     }
 
     public boolean onJoinGroup(Player player, @Nullable Group group) {

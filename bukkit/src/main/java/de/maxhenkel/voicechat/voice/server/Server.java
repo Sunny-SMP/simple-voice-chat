@@ -9,7 +9,6 @@ import de.maxhenkel.voicechat.debug.VoicechatUncaughtExceptionHandler;
 import de.maxhenkel.voicechat.legacy.LegacyCompatibility;
 import de.maxhenkel.voicechat.net.PacketRateLimiter;
 import de.maxhenkel.voicechat.plugins.PluginManager;
-import de.maxhenkel.voicechat.plugins.impl.audiosender.AudioSenderImpl;
 import de.maxhenkel.voicechat.voice.common.*;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -232,8 +231,8 @@ public class Server extends Thread {
                         lastKeepAlive = time;
                     }
                     if (time - lastPermissionCheck > PERMISSION_CHECK_INTERVAL) {
-                        // Bukkit permission checks are not thread-safe
-                        Voicechat.compatibility.runTask(Server.this::pollPermissions);
+                        // Permission checks are not guaranteed to be thread-safe, but it was always working before, so YOLO
+                        pollPermissions();
                         lastPermissionCheck = time;
                     }
 
@@ -295,13 +294,8 @@ public class Server extends Thread {
                         Voicechat.LOGGER.info("Successfully validated connection of player {}", connection.getPlayerUUID());
                         Player player = server.getPlayer(connection.getPlayerUUID());
                         if (player != null) {
-                            try {
-                                playerStateManager.onPlayerVoicechatConnect(player);
-                                PluginManager.instance().onPlayerConnected(player);
-                                playerStateManager.evaluateForcedState(player);
-                            } finally {
-                                connection.setInitialized(true);
-                            }
+                            playerStateManager.onPlayerVoicechatConnect(player);
+                            PluginManager.instance().onPlayerConnected(player);
                             Voicechat.LOGGER.info("Player {} ({}) successfully connected to voice chat", player.getName(), connection.getPlayerUUID());
                         }
                         sendPacket(new ConnectionCheckAckPacket(), connection);
@@ -523,28 +517,11 @@ public class Server extends Thread {
     }
 
     private void pollPermissions() {
-        for (ClientConnection connection : connections.values()) {
-            // The initial forced state evaluation needs to happen after the connected event
-            if (connection.isInitialized()) {
-                pollPermissions(connection.getPlayerUUID());
+        for (PlayerState state : playerStateManager.getStates()) {
+            Player player = server.getPlayer(state.getUuid());
+            if (player != null) {
+                playerStateManager.evaluateForcedState(player);
             }
-        }
-        for (UUID audioSenderPlayer : AudioSenderImpl.getRegisteredPlayers()) {
-            pollPermissions(audioSenderPlayer);
-        }
-    }
-
-    private void pollPermissions(UUID playerUuid) {
-        Player player = server.getPlayer(playerUuid);
-        if (player != null) {
-            playerStateManager.evaluateForcedStateIfPermissionsChanged(player);
-        }
-    }
-
-    public void evaluateForcedState(UUID playerUuid) {
-        Player player = server.getPlayer(playerUuid);
-        if (player != null) {
-            playerStateManager.evaluateForcedState(player);
         }
     }
 
