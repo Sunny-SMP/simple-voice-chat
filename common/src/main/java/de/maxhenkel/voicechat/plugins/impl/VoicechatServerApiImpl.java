@@ -206,6 +206,56 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
     }
 
     @Override
+    public void hidePlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().hidePlayer(plugin, player, observer);
+    }
+
+    @Override
+    public void showPlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().showPlayer(plugin, player, observer);
+    }
+
+    @Override
+    public boolean isHidden(UUID player, UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return false;
+        }
+        net.minecraft.server.level.ServerPlayer hiddenPlayer = server.getServer().getPlayerList().getPlayer(player);
+        net.minecraft.server.level.ServerPlayer observingPlayer = server.getServer().getPlayerList().getPlayer(observer);
+        if (hiddenPlayer == null || observingPlayer == null) {
+            return false;
+        }
+        return !server.getPlayerStateManager().canSee(observingPlayer, hiddenPlayer);
+    }
+
+    @Override
+    public void setForceMuted(VoicechatPlugin plugin, UUID player, boolean forceMuted) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().setForceMuted(plugin, player, forceMuted);
+    }
+
+    @Override
+    public void setForceDisabled(VoicechatPlugin plugin, UUID player, boolean forceDisabled) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().setForceDisabled(plugin, player, forceDisabled);
+    }
+
+    @Override
     public Group createGroup(String name, @Nullable String password) {
         return createGroup(name, password, false);
     }

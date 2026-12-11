@@ -11,5 +11,5 @@ pluginManagement {
 }
 
 rootProject.name = 'voicechat'
-include('api', 'common', 'common-proxy', 'bukkit', 'paper', 'velocity')
-// Disabled: 'common-client', 'fabric', 'fabric:api-stub', 'fabric:test-addon', 'neoforge', 'forge', 'bungeecord'
+include('api', 'common', 'paper')
+// Disabled: 'common-client', 'fabric', 'fabric:api-stub', 'fabric:test-addon', 'neoforge', 'forge'. bukkit and proxy modules removed upstream in 26.3; use the 26.4 proxy.
