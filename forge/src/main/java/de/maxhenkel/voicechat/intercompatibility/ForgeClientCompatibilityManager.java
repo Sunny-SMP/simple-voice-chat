@@ -60,13 +60,24 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
     }
 
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        if (event.getContent() == null) {
+            return;
+        }
+        event.getPoseStack().pushPose();
+        if (event.getScoreContent() != null) {
+            event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getState(), event.getCameraState(), event.getPoseStack(), event.getNodeCollector()));
+        event.getPoseStack().popPose();
     }
 
     private static final Identifier VOICECHAT_ICONS_LAYER = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons");
 
     public void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().add(VOICECHAT_ICONS_LAYER, (gg, dt) -> {
+            if (Minecraft.getInstance().gui.hud.isHidden()) {
+                return;
+            }
             renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(gg, dt.getRealtimeDeltaTicks()));
         });
         event.getLayeredDraw().putBelow(ForgeLayeredDraw.VANILLA_ROOT, VOICECHAT_ICONS_LAYER, ForgeLayeredDraw.POTION_EFFECTS);
