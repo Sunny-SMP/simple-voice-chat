@@ -9,9 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.server.packs.repository.RepositorySource;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -56,14 +57,23 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
         keyMappings = new CopyOnWriteArrayList<>();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderName(net.neoforged.neoforge.client.event.RenderNameTagEvent.DoRender event) {
+        if (event.isCanceled()) {
+            return;
+        }
+        if (event.getContent() != event.getEntityRenderState().nameTag) {
+            return;
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getEntityRenderState(), event.getCameraRenderState(), event.getPoseStack(), event.getSubmitNodeCollector()));
     }
 
     @SubscribeEvent
-    public void onRenderOverlay(RenderGuiLayerEvent.Post event) {
-        if (!VanillaGuiLayers.HOTBAR.equals(event.getName())) {
+    public void onRenderOverlay(RenderHudLayerEvent.Post event) {
+        if (!VanillaHudLayers.HOTBAR.equals(event.getName())) {
+            return;
+        }
+        if (Minecraft.getInstance().gui.hud.isHidden()) {
             return;
         }
         renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(event.getGuiGraphics()));
